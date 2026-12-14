@@ -1,0 +1,17 @@
+---
+---
+
+<div class="container-layout"><slot /></div>
+
+<style>
+  .container-layout {
+    width: var(--width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  @media only screen and (min-width: 60em) {
+    .container-layout {
+      max-width: 75rem;
+    }
+  }
+</style>

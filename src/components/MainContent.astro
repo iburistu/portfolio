@@ -1,0 +1,19 @@
+---
+---
+
+<div class="main-content"><slot /></div>
+
+<style>
+  .main-content {
+    display: block;
+  }
+  @media (min-width: 850px) {
+    .main-content {
+      background: linear-gradient(
+        to bottom,
+        rgb(239 233 233 / 46%),
+        transparent 22%
+      );
+    }
+  }
+</style>

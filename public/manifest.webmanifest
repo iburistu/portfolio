@@ -1,0 +1,15 @@
+{
+  "name": "Zachary Linkletter",
+  "short_name": "Linkletter",
+  "start_url": "/",
+  "display": "minimal-ui",
+  "background_color": "#000",
+  "theme_color": "#000",
+  "icons": [
+    {
+      "src": "/portfolio-icon.png",
+      "sizes": "500x500",
+      "type": "image/png"
+    }
+  ]
+}
