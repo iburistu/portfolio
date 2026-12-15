@@ -29,9 +29,9 @@ Variables are read at **build time** only.
 | `GITHUB_TOKEN` | `/projects` renders an empty list, with a warning               |
 | `RESUME_URL`   | defaults to `https://resume.linkletter.dev/resume.json`         |
 
-CI uses the built-in `GITHUB_TOKEN` with `contents: read` to fetch the
-owner's public repositories. It must never be prefixed with `PUBLIC_`, which
-would ship it to the browser.
+`GITHUB_TOKEN` needs just enough scope to read the owner's public profile
+(`read:user`). It must never be prefixed with `PUBLIC_`, which would ship it
+to the browser.
 
 Resume data: in CI (`process.env.CI`), a failed fetch or invalid shape fails
 the build. Locally, the last good copy in `.cache/resume.json` (git-ignored)
@@ -51,8 +51,9 @@ Pull requests into `master` build and sync `dist/` to
 `s3://stg.linkletter.dev`. Fork PRs build but skip the sync, since secrets are
 not available to them.
 
-CI uses the built-in `GITHUB_TOKEN` for GitHub API reads. Deploy secrets:
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`.
+CI secrets: `GH_API_TOKEN` (mapped to the `GITHUB_TOKEN` env var, because
+GitHub forbids secret names starting with `GITHUB_`), `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY`.
 
 ## Layout
 
