@@ -4,6 +4,7 @@
   "version": "2.0.0",
   "author": "Zachary Linkletter",
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.1",
     "sharp": "^0.35.6"
   },
@@ -14,9 +15,15 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check": "astro check",
     "preview": "astro preview"
   },
   "engines": {
     "node": ">=24"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
   }
 }

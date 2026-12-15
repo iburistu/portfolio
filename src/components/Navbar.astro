@@ -2,154 +2,146 @@
 import site from '../data/site'
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/'
+const links = [
+  { href: '/', label: 'Work' },
+  { href: '/resume', label: 'Resume' },
+  { href: '/projects', label: 'Projects' },
+  { href: 'https://besidereal.com', label: 'Blog', external: true },
+]
 ---
 
-<nav>
-  <div class="navbar-element">
-    <div class="navbar-logo">
-      <h3>
-        <a href="/">
-          <span class="align-middle">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
-              ></path>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
-              ></path>
-            </svg>
-            {' '}
-            {site.SiteTitle}
-          </span>
-        </a>
-      </h3>
-    </div>
-    <ul class="navbar-list">
-      <li>
-        <a
-          href="/"
-          class:list={['lined-link', { active: path === '/' }]}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          <span> About </span>
-        </a>
-      </li>
-      <li>
-        <a
-          href="/repositories"
-          class:list={['lined-link', { active: path === '/repositories' }]}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
-            ></path>
-          </svg>
-          <span> Github </span>
-        </a>
-      </li>
-      <li>
-        <a href="https://besidereal.com" class="lined-link">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
-            ></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
-          </svg>
-          <span> Blog </span>
-        </a>
-      </li>
-    </ul>
+<header class="site-header">
+  <div class="brand-group">
+    <a class="brand" href="/">{site.title}</a>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode">
+      <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="sun">
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"></path>
+        </g>
+        <path class="moon" d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"></path>
+      </svg>
+    </button>
   </div>
-</nav>
+  <nav aria-label="Main">
+    <ul class="link-list">
+      {
+        links.map(({ href, label, external }) => {
+          const active = path === href
+          return (
+            <li>
+              <a
+                href={href}
+                class:list={['lined-link', { active }]}
+                aria-current={active ? 'page' : undefined}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+              >
+                {label}
+              </a>
+            </li>
+          )
+        })
+      }
+    </ul>
+  </nav>
+</header>
 
 <style>
-  .navbar-element {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .site-header {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 2rem 0 0.75rem;
+    border-bottom: 1px solid var(--border);
   }
-  .navbar-logo a {
-    color: var(--black);
-    font-size: 2.3rem;
-    font-family: 'Atkinson-Hyperlegible-Bold';
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
-  .navbar-list {
-    padding-left: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    list-style: none;
-  }
-  .navbar-list > li a {
-    font-size: 1.2rem;
-    color: #232323;
-    padding: 0.5rem 0.2rem;
-    margin: 0 1rem;
+  .brand {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--fg);
     text-decoration: none;
-    vertical-align: middle;
   }
-  .navbar-list > li a > svg {
-    width: 18px;
-    margin-right: 5px;
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
   }
-  .navbar-list > li a span,
-  .navbar-list > li a svg {
-    display: block;
-    vertical-align: middle;
+  .theme-toggle:hover {
+    color: var(--accent);
+  }
+  .theme-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .sun,
+  .moon {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease;
+  }
+  .moon {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  :global(:root[data-theme='dark']) .sun {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+  }
+  :global(:root[data-theme='dark']) .moon {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .sun {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.6);
+    }
+    :global(:root:not([data-theme='light'])) .moon {
+      opacity: 1;
+      transform: none;
+    }
   }
   @media (max-width: 850px) {
-    .navbar-element {
-      grid-template-columns: 1fr;
+    .site-header {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
       text-align: center;
-      width: 100%;
-    }
-    .navbar-logo {
-      display: none;
-    }
-    .navbar-list > li a {
-      font-size: 1rem;
     }
   }
 </style>
+
+<script>
+  const root = document.documentElement
+  const button = document.getElementById('theme-toggle')
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)')
+  const isDark = () =>
+    root.dataset.theme ? root.dataset.theme === 'dark' : prefersDark.matches
+  const sync = () => {
+    const label = isDark() ? 'Switch to light mode' : 'Switch to dark mode'
+    button?.setAttribute('aria-label', label)
+  }
+  button?.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark'
+    root.dataset.theme = next
+    try {
+      localStorage.setItem('theme', next)
+    } catch {}
+    sync()
+  })
+  sync()
+</script>

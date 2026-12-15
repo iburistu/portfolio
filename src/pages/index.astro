@@ -1,8 +1,338 @@
 ---
-import About from '../components/About.astro'
+import { Image } from 'astro:assets'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import profile from '../assets/img/profile.webp'
+import site from '../data/site'
+import Repository from '../components/Repository.astro'
+import socialMedia from '../data/socialMedia.json'
+import { fetchResume } from '../lib/resume'
+import { fetchViewer, pickRepos } from '../lib/github'
+
+const resume = await fetchResume()
+const viewer = await fetchViewer()
+const repos = pickRepos(viewer, 3)
+const linkedin = socialMedia.find(({ name }) => name === 'linkedin')!.url
+const skills = [
+  ...resume.skills.filter((skill) => !/lapsed/i.test(skill.label)),
+  site.homeSkill,
+]
+
+// shortcut: index picks; breaks if resume highlights reorder, switch to tagged ids
+const featured = [
+  resume.work[0].roles[0].highlights[0],
+  resume.work[0].roles[1].highlights[1],
+  resume.work[0].roles[2].highlights[0],
+]
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: resume.name,
+  jobTitle: 'Senior Manager, Program Management',
+  worksFor: { '@type': 'Organization', name: 'GE Vernova' },
+  url: 'https://linkletter.dev',
+  sameAs: socialMedia.map(({ url }) => url),
+}
 ---
 
-<BaseLayout title="About me">
-  <About />
+<BaseLayout
+  title="Program management and IT integration"
+  description={site.description}
+>
+  <script
+    type="application/ld+json"
+    slot="head"
+    set:html={JSON.stringify(person)}
+  />
+
+  <article class="home">
+    <h1 class="sr-only">{resume.name}</h1>
+    <header class="intro">
+      <div>
+        <p class="lede">
+          <strong>Senior Manager, Program Management</strong>
+          <span>at GE Vernova, based in Bangor, Maine.</span>
+          <span>
+            Six years leading IT for new and acquired sites, from site IT
+            leader to program management.
+          </span>
+        </p>
+        <p>
+          I'm an engineer at heart (B.S. in Computer and Electrical Engineering,
+          University of Maine), so I like getting into the weeds: networks,
+          enterprise applications, and making sure Day 1 actually works.
+        </p>
+        <p>
+          I believe in coffee at any hour, in real human connection, and that
+          Donkey Kong is the only character worth playing in Smash.
+        </p>
+        <a
+          class="resume-btn"
+          href="https://resume.linkletter.dev/Linkletter_Resume.pdf"
+        >
+          Download resume
+        </a>
+      </div>
+      <Image
+        src={profile}
+        widths={[360, 720]}
+        sizes="(max-width: 700px) 100vw, 360px"
+        alt="Zachary Linkletter"
+        title="On a bridge in Zurich. Most expensive city I have ever visited!"
+        loading="eager"
+        fetchpriority="high"
+        class="portrait"
+      />
+    </header>
+
+    <section class="block">
+      <h2 class="mono">What I do</h2>
+      <div class="cols">
+        {
+          skills.map((skill) => (
+            <div class="col">
+              <h3>{skill.label}</h3>
+              {skill.label.startsWith('Infrastructure') ? (
+                <ul>
+                  {skill.text.split(', ').map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{skill.text}</p>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="mono">Selected work</h2>
+      <ol class="featured">
+        {
+          featured.map((item, i) => (
+            <li>
+              <span class="mono num">0{i + 1}</span>
+              <p>
+                {typeof item === 'string' ? (
+                  item
+                ) : (
+                  <>
+                    <strong>{item.label}</strong> {item.text}
+                  </>
+                )}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    {
+      repos.length > 0 && (
+        <section class="block">
+          <h2 class="mono">Projects</h2>
+          <div class="repo-grid">
+            {repos.map(({ repo, pinned }) => (
+              <Repository repo={repo} pinned={pinned} />
+            ))}
+          </div>
+          <a class="all-projects mono" href="/projects">
+            All projects
+          </a>
+        </section>
+      )
+    }
+
+    <section class="block">
+      <h2 class="mono">Contact</h2>
+      <ul class="contact">
+        <li>
+          <span class="mono">Email</span>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+        <li>
+          <span class="mono">LinkedIn</span>
+          <a href={linkedin} target="_blank" rel="noopener noreferrer">
+            linkedin.com/in/zachary-linkletter
+          </a>
+        </li>
+        <li>
+          <span class="mono">Resume</span>
+          <a href="https://resume.linkletter.dev/Linkletter_Resume.pdf">
+            PDF
+          </a>
+        </li>
+      </ul>
+    </section>
+  </article>
 </BaseLayout>
+
+<style>
+  .home {
+    max-width: 58rem;
+    padding: 3rem 0 2rem;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3rem;
+    align-items: start;
+    margin-bottom: 3rem;
+  }
+  .lede {
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    line-height: 1.4;
+    margin: 0 0 1.25rem;
+  }
+  .lede strong,
+  .lede span {
+    display: block;
+  }
+  .lede span:last-child {
+    margin-top: 1rem;
+  }
+  .intro > div p:not(.mono):not(.lede) {
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    margin: 0 0 0.85rem;
+  }
+  .intro > div p:last-of-type {
+    margin-bottom: 0;
+  }
+  .resume-btn {
+    display: block;
+    width: fit-content;
+    margin: 1.5rem auto 0;
+    padding: 0.85rem 1.75rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .resume-btn:hover,
+  .resume-btn:focus-visible {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .portrait {
+    width: clamp(320px, 30vw, 360px);
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    border-radius: 4px;
+  }
+  .block {
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .block > h2 {
+    margin: 0 0 1.5rem;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+  .col h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+  }
+  .col ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    columns: 2;
+    column-gap: 1rem;
+  }
+  .col p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .featured {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .featured li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+  }
+  .featured li + li {
+    border-top: 1px solid var(--border);
+  }
+  .featured li:last-child {
+    padding-bottom: 0;
+  }
+  .block:last-of-type {
+    padding-bottom: 0;
+  }
+  .all-projects {
+    display: inline-block;
+    margin-top: 1.25rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .all-projects:hover,
+  .all-projects:focus-visible {
+    text-decoration: underline;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .contact li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .repo-grid {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 850px) {
+    .repo-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .featured p {
+    margin: 0;
+    line-height: 1.6;
+  }
+  .num {
+    padding-top: 0.2rem;
+  }
+  @media (max-width: 700px) {
+    .home {
+      padding-top: 2rem;
+    }
+    .intro {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .cols {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+</style>

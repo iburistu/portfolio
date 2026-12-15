@@ -1,10 +1,10 @@
 ---
-const { repo } = Astro.props
+const { repo, pinned = false } = Astro.props
 const language = repo.languages.edges[0]
 ---
 
 <article class="repo-card">
-  <div class="repo-head">
+  <div class="title-row">
     <h2 class="title">
       <a
         href={`https://github.com${repo.resourcePath}`}
@@ -12,160 +12,114 @@ const language = repo.languages.edges[0]
         rel="noopener noreferrer">{repo.name}</a
       >
     </h2>
-    <span>
-      <a
-        class="github-button"
-        href={`https://github.com${repo.resourcePath}`}
-        data-icon="octicon-star"
-        data-size="large"
-        aria-label={`Star ${repo.resourcePath} on GitHub`}>Star</a
-      >
-    </span>
+    {
+      pinned && (
+        <svg
+          class="pinned-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          role="img"
+          aria-label="Pinned"
+        >
+          <path d="M9 3h6M10 3v4l-3 3v2h10v-2l-3-3V3M12 12v8" />
+        </svg>
+      )
+    }
+    <p class="updated mono">
+      <span aria-hidden="true">·</span> Updated {repo.updatedAt.slice(0, 10)}
+    </p>
   </div>
-  <div>
-    <p class="text">
-      {repo.description || "this repo didn't have any description"}
-      {repo.homepageUrl && (
+  <p class="text">
+    {repo.description || "this repo didn't have any description"}
+    {
+      repo.homepageUrl && (
         <>
           {' -'} <a href={repo.homepageUrl}>{repo.homepageUrl}</a>
         </>
-      )}
-    </p>
-  </div>
-  <div class="footer">
-    <span class="footer-item">
-      <span
-        class="circle"
-        style={`background-color:${language ? language.node.color : '#000'}`}
-      ></span>
-      {language ? language.node.name : 'undefined'}
-    </span>
-    <span class="footer-item">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="star"
-      >
-        <polygon
-          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-        ></polygon>
-      </svg>
-      <span> {repo.stargazers.totalCount} </span>
-    </span>
-    {
-      repo.licenseInfo && (
-        <span class="footer-item">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"
-            ></path>
-          </svg>
-          <span> {repo.licenseInfo.name} </span>
-        </span>
       )
     }
-    <span class="footer-item">Updated: {repo.updatedAt.slice(0, 10)}</span>
-    {repo.homepageUrl && <span class="footer-item"></span>}
-  </div>
+  </p>
+  <ul class="meta mono">
+    <li>
+      <span
+        class="circle"
+        style={`background-color:${language ? language.node.color : 'var(--muted)'}`}
+      ></span>
+      {language ? language.node.name : 'undefined'}
+    </li>
+    <li>{repo.stargazers.totalCount} stars</li>
+    <li>{repo.forkCount} forks</li>
+    {repo.licenseInfo && <li>{repo.licenseInfo.name}</li>}
+  </ul>
 </article>
 
 <style>
   .repo-card {
-    border-radius: 0.5rem;
-    border: 1px solid #e1e4e8;
-    margin-bottom: 2rem;
-    padding: 1rem;
-    transition: all 200ms ease-in-out;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
   }
-  .repo-card:hover {
-    box-shadow: 0px 0px 36px 25px rgb(0 0 0 / 3%);
-  }
-  .repo-card:hover .title a {
-    color: var(--primary);
-  }
-  .repo-head {
+  .title-row {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    margin-bottom: 0.5rem;
   }
   .title {
-    margin-bottom: 0;
-    margin-top: 0;
-    font-size: 1.4rem;
-    font-family: 'Atkinson-Hyperlegible-Bold';
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .pinned-icon {
+    align-self: center;
+    width: 15px;
+    height: 15px;
+    flex: none;
+    color: var(--accent);
+  }
+  .updated {
+    margin: 0;
+    text-transform: none;
+  }
+  .title a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .title a:hover,
+  .title a:focus-visible {
+    color: var(--accent);
   }
   .text {
-    color: rgb(25 27 29);
-    margin-bottom: 1rem;
-    margin-top: 0.25rem;
+    color: var(--muted);
+    margin: 0 0 1rem;
     font-size: 1rem;
+    line-height: 1.6;
   }
   .text a {
-    color: #3f51b5;
-    text-decoration: underline;
+    color: var(--accent);
   }
-  .footer {
-    color: #586069;
-    font-size: 12px;
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0 0 0 0.75rem;
+    list-style: none;
+    text-transform: none;
+    line-height: 1.5;
   }
-  .footer-item {
-    margin-right: 0.89rem;
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
-    color: #242525;
-    font-family: 'Atkinson-Hyperlegible-Medium';
-    vertical-align: middle;
-    display: inline-block;
-  }
-  .footer-item > * {
-    vertical-align: middle;
-  }
-  .footer-item > svg {
-    width: 16px;
-    height: 16px;
-  }
-  .footer-item > svg.star {
-    fill: #fbc02d;
-    stroke: #ffc107;
+  .meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
   }
   .circle {
     border-radius: 50%;
     display: inline-block;
     height: 10px;
     width: 10px;
-    position: relative;
-    vertical-align: initial;
-  }
-  @media (max-width: 850px) {
-    .title {
-      font-size: 1rem;
-    }
-    .text {
-      font-size: 0.9rem;
-    }
-    .footer-item {
-      margin-right: 0.49rem;
-      font-size: 0.7rem;
-    }
-    .footer-item > svg {
-      width: 12px;
-      height: 12px;
-    }
   }
 </style>

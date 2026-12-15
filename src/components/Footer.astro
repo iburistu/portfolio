@@ -1,142 +1,61 @@
 ---
-import ContainerLayout from './ContainerLayout.astro'
 import socialMedia from '../data/socialMedia.json'
 import site from '../data/site'
 ---
 
-<footer>
-  <ContainerLayout>
-    <div class="footer-body">
-      <ul class="footer-social">
-        {
-          socialMedia.map(({ id, name, url }) => (
-            <li>
-              <a
-                class="lined-link media-link"
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`follow us on ${name}`}
-              >
-                {name}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <div>
-        <p class="text-primary quote">
-          Questions? Comments? Concerns? Lay it on me; I can take it. I'd love
-          to get in contact with you!
-        </p>
-        <a class="button-default" href={`mailto:${site.SiteContact.email}`}>
-          Contact me
-        </a>
-      </div>
-    </div>
-    <p class="copyright text-dark">
-      © Copyright {new Date().getFullYear()} by {site.SiteAuthor}
+<footer class="site-footer">
+  <div class="container footer-body">
+    <p class="mono copyright">
+      © {new Date().getFullYear()} {site.author}
     </p>
-  </ContainerLayout>
+    <ul class="footer-links link-list">
+      {
+        socialMedia.map(({ name, url }) => (
+          <li>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {name}
+            </a>
+          </li>
+        ))
+      }
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+    </ul>
+  </div>
 </footer>
 
 <style>
-  footer {
-    padding-top: 1rem;
-    padding-bottom: 6rem;
-    z-index: 0;
-    position: relative;
-    text-align: left;
+  .site-footer {
+    padding: 0 0 4rem;
   }
   .footer-body {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-  .footer-social {
-    list-style: none;
-    padding-left: 0;
-  }
-  .footer-social li {
-    margin-bottom: 1.5rem;
-  }
-  .media-link {
-    line-height: 1;
-    font-size: 1rem;
-    text-transform: capitalize;
-    font-family: 'Atkinson-Hyperlegible-Bold';
-    color: var(--primary);
-  }
-  .quote {
-    font-size: 3rem;
-    font-family: 'Atkinson-Hyperlegible-Bold';
-    line-height: 1.2;
-    color: var(--primary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
   }
   .copyright {
-    font-size: 11px;
-    line-height: 1.8;
-    letter-spacing: 1px;
-    text-transform: capitalize;
+    margin: 0;
+    text-transform: none;
   }
-  .button-default {
-    cursor: pointer;
-    margin: 10% 0%;
-    font-family: 'Atkinson-Hyperlegible-Medium';
-    font-size: inherit;
-    text-align: center;
-    letter-spacing: 3px;
-    text-transform: uppercase;
+  .footer-links a {
+    color: var(--muted);
     text-decoration: none;
-    border: 4px solid var(--primary);
-    color: var(--primary);
-    background: #fff;
-    outline: none;
-    position: relative;
-    display: inline-block;
-    padding: 15px 10px 14px;
-    width: auto;
-    min-width: 200px;
   }
-  .button-default::after {
-    min-width: 200px;
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    border: 4px solid var(--primary);
-    background-color: var(--primary);
-    left: 4px;
-    top: 9px;
-    z-index: -1;
-    content: '';
-    transition: all 0.5s;
+  .footer-links a:hover,
+  .footer-links a:focus-visible {
+    color: var(--accent);
   }
-  .button-default:hover::after {
-    top: 0px;
-    left: -4px;
-  }
-  @media (min-width: 850px) {
-    footer {
-      background: linear-gradient(to top, #efe9e9, transparent 50%);
-    }
-  }
-  @media (max-width: 850px) {
-    footer {
-      padding-bottom: 2rem;
-      padding-left: 0.5rem;
-      padding-right: 0.5rem;
+  @media (max-width: 700px) {
+    .footer-body {
+      flex-direction: column;
+      align-items: center;
       text-align: center;
     }
-    .footer-body {
-      grid-template-columns: 1fr;
-    }
-    .footer-social {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .quote {
-      font-size: 2rem;
+    .footer-links {
+      justify-content: center;
     }
   }
 </style>
