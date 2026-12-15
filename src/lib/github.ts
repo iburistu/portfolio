@@ -1,43 +1,3 @@
-const query = `fragment RepoFields on Repository {
-  name
-  description
-  homepageUrl
-  forkCount
-  updatedAt
-  resourcePath
-  isFork
-  isArchived
-  languages(last: 1, orderBy: { field: SIZE, direction: ASC } ) {
-    edges {
-      node {
-        name
-        color
-      }
-    }
-  }
-  licenseInfo {
-    name
-  }
-  stargazers {
-    totalCount
-  }
-}
-
-query ($number_of_repos: Int!) {
-  viewer {
-    pinnedItems(first: 6, types: REPOSITORY) {
-      nodes {
-        ...RepoFields
-      }
-    }
-    repositories(first: $number_of_repos, privacy: PUBLIC, orderBy: { field: PUSHED_AT, direction: DESC } ) {
-      nodes {
-        ...RepoFields
-      }
-    }
-  }
-}`
-
 export type Repo = {
   name: string
   description: string | null
@@ -57,8 +17,22 @@ export type Viewer = {
   repositories: { nodes: (Repo | null)[] }
 }
 
-// Build-time fetch of the site owner's repositories. A missing token or a
-// failed request must not fail the build: PRs from forks get no secrets.
+type ApiRepo = {
+  name: string
+  full_name: string
+  description: string | null
+  homepage: string | null
+  forks_count: number
+  updated_at: string
+  fork: boolean
+  archived: boolean
+  language: string | null
+  license: { name: string } | null
+  stargazers_count: number
+}
+
+// Build-time fetch of the site owner's public repositories. A missing token or
+// a failed request must not fail the build.
 export async function fetchViewer(): Promise<Viewer | null> {
   const token = process.env.GITHUB_TOKEN
 
@@ -68,30 +42,41 @@ export async function fetchViewer(): Promise<Viewer | null> {
   }
 
   try {
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: {
-        Authorization: `bearer ${token}`,
-        'Content-Type': 'application/json',
-        'User-Agent': 'linkletter-portfolio',
-      },
-      body: JSON.stringify({
-        query,
-        variables: { number_of_repos: 100 },
-      }),
-    })
+    const res = await fetch(
+      'https://api.github.com/users/iburistu/repos?per_page=100&type=owner&sort=pushed&direction=desc',
+      {
+        headers: {
+          Authorization: `bearer ${token}`,
+          'User-Agent': 'linkletter-portfolio',
+        },
+      }
+    )
 
     if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`)
 
-    const json: {
-      errors?: { message?: string }[]
-      data?: { viewer?: Viewer }
-    } = await res.json()
-    if (json.errors) {
-      throw new Error(json.errors.map((e) => e.message ?? 'unknown').join('; '))
+    const repos: ApiRepo[] = await res.json()
+    return {
+      pinnedItems: { nodes: [] },
+      repositories: {
+        nodes: repos.map((repo) => ({
+          name: repo.name,
+          description: repo.description,
+          homepageUrl: repo.homepage || null,
+          forkCount: repo.forks_count,
+          updatedAt: repo.updated_at,
+          resourcePath: `/${repo.full_name}`,
+          isFork: repo.fork,
+          isArchived: repo.archived,
+          languages: {
+            edges: repo.language
+              ? [{ node: { name: repo.language, color: null } }]
+              : [],
+          },
+          licenseInfo: repo.license ? { name: repo.license.name } : null,
+          stargazers: { totalCount: repo.stargazers_count },
+        })),
+      },
     }
-
-    return json.data?.viewer ?? null
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     console.warn(`[github] ${message} - rendering an empty list`)
