@@ -1,54 +1,53 @@
 ---
-import ContainerLayout from '../components/ContainerLayout.astro'
 import Footer from '../components/Footer.astro'
-import MainContent from '../components/MainContent.astro'
 import Navbar from '../components/Navbar.astro'
 import SEO from '../components/SEO.astro'
+import ahnFont from '../assets/fonts/Atkinson-Hyperlegible-Next-latin.woff2?url'
+import scpFont from '../assets/fonts/Source-Code-Pro-latin.woff2?url'
 import '../styles/global.css'
 import '../styles/fonts.css'
 
 const { title, description } = Astro.props
-const gaId = import.meta.env.PUBLIC_GOOGLE_ANALYTICS
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, shrink-to-fit=no"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/portfolio-icon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/portfolio-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#000" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme === 'dark' || theme === 'light') {
+          document.documentElement.dataset.theme = theme
+        }
+      } catch {}
+    </script>
+    <link
+      rel="preload"
+      href={ahnFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={scpFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <SEO title={title} description={description} />
-    {
-      gaId && (
-        <>
-          <script
-            is:inline
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-          />
-          <script is:inline define:vars={{ gaId }}>
-            window.dataLayer = window.dataLayer || []
-            function gtag() {
-              window.dataLayer.push(arguments)
-            }
-            gtag('js', new Date())
-            gtag('config', gaId)
-          </script>
-        </>
-      )
-    }
+    <slot name="head" />
   </head>
   <body>
-    <MainContent>
-      <ContainerLayout><Navbar /></ContainerLayout>
-      <ContainerLayout><main><slot /></main></ContainerLayout>
-    </MainContent>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="container"><Navbar /></div>
+    <div class="container"><main id="main"><slot /></main></div>
     <Footer />
   </body>
 </html>

@@ -1,15 +1,22 @@
 ---
+import { getImage } from 'astro:assets'
 import site from '../data/site'
+import profile from '../assets/img/profile.webp'
 
-const { title, description = site.SiteDescription } = Astro.props
+const { title, description = site.description } = Astro.props
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const ogImage = await getImage({ src: profile, width: 1200, format: 'jpeg' })
+const ogImageUrl = new URL(ogImage.src, Astro.site)
 ---
 
-<title>{title} | {site.SiteTitle}</title>
+<title>{title} | {site.title}</title>
 <meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:creator" content={site.SiteAuthor} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImageUrl} />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />

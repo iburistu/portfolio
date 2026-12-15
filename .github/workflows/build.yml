@@ -3,6 +3,7 @@ name: Build and Deploy CI
 on:
   push:
     branches: [master]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -21,17 +22,17 @@ jobs:
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GH_API_TOKEN }}
-          PUBLIC_GOOGLE_ANALYTICS: ${{ secrets.PUBLIC_GOOGLE_ANALYTICS }}
       # Cloudflare sits in front of S3 and honours these headers, so hashed
       # assets are cached forever while HTML is always revalidated.
       - name: Sync hashed assets
         run: >
           aws s3 sync dist/ s3://linkletter.dev --delete
-          --exclude '*.html'
+          --exclude '*.html' --exclude '*.xml' --exclude 'robots.txt'
           --cache-control 'public,max-age=31536000,immutable'
-      - name: Sync HTML, manifest and service worker
+      - name: Sync HTML, metadata and service worker
         run: >
           aws s3 sync dist/ s3://linkletter.dev
           --exclude '*' --include '*.html'
+          --include '*.xml' --include 'robots.txt'
           --include 'sw.js' --include 'manifest.webmanifest'
           --cache-control 'public,max-age=0,must-revalidate'

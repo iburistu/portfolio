@@ -2,7 +2,7 @@ name: PR build and staging deploy
 
 on:
   pull_request:
-    branches: [master, feat/astro-rewrite]
+    branches: [master]
 
 # Two PRs writing the same bucket would interleave --delete syncs.
 concurrency:
@@ -23,12 +23,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Staging keeps the production GA id out: PR traffic must not show up in
-      # analytics. Set a staging property here if you want staging pageviews.
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GH_API_TOKEN }}
-          PUBLIC_GOOGLE_ANALYTICS: ''
       # Only PRs into master stage, and never forks: fork PRs get no secrets,
       # so the sync would fail on credentials. Their build still runs above.
       - name: Sync hashed assets to staging
@@ -37,14 +34,15 @@ jobs:
           github.event.pull_request.head.repo.full_name == github.repository
         run: >
           aws s3 sync dist/ s3://stg.linkletter.dev --delete
-          --exclude '*.html'
+          --exclude '*.html' --exclude '*.xml' --exclude 'robots.txt'
           --cache-control 'public,max-age=31536000,immutable'
-      - name: Sync HTML, manifest and service worker to staging
+      - name: Sync HTML, metadata and service worker to staging
         if: >-
           github.base_ref == 'master' &&
           github.event.pull_request.head.repo.full_name == github.repository
         run: >
           aws s3 sync dist/ s3://stg.linkletter.dev
           --exclude '*' --include '*.html'
+          --include '*.xml' --include 'robots.txt'
           --include 'sw.js' --include 'manifest.webmanifest'
           --cache-control 'public,max-age=0,must-revalidate'

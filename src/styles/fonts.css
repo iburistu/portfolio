@@ -1,18 +1,16 @@
-/* Fonts: paths are relative to this file. Atkinson Hyperlegible has no
-   Medium weight, so the Medium family points at the Regular file (the
-   Gatsby site mistakenly pointed it at the Italic file). */
+/* Fonts: paths are relative to this file. Latin subsets from Google Fonts. */
 @font-face {
-  font-family: 'Atkinson-Hyperlegible-Regular';
-  src: url('../assets/fonts/Atkinson-Hyperlegible-Regular-102a.woff2')
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../assets/fonts/Atkinson-Hyperlegible-Next-latin.woff2')
     format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
 }
 @font-face {
-  font-family: 'Atkinson-Hyperlegible-Medium';
-  src: url('../assets/fonts/Atkinson-Hyperlegible-Regular-102a.woff2')
-    format('woff2');
-}
-@font-face {
-  font-family: 'Atkinson-Hyperlegible-Bold';
-  src: url('../assets/fonts/Atkinson-Hyperlegible-Bold-102a.woff2')
-    format('woff2');
+  font-family: 'Source Code Pro';
+  src: url('../assets/fonts/Source-Code-Pro-latin.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
 }

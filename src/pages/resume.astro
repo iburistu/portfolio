@@ -1,0 +1,274 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import site from '../data/site'
+import { fetchResume } from '../lib/resume'
+
+const resume = await fetchResume()
+---
+
+<BaseLayout
+  title="Resume"
+  description={`Resume for ${resume.name}: program management, IT integration, infrastructure, and automation.`}
+>
+  <article class="resume">
+    <header class="resume-header">
+      <h1>{resume.name}</h1>
+      <p class="meta mono">
+        <span>{resume.contact.location} · {resume.contact.email}</span>{' '}
+        <span class="sep" aria-hidden="true">·</span>{' '}
+        <span class="contact-links">
+          <a href={resume.contact.linkedin}>LinkedIn</a> ·{' '}
+          <a href={resume.contact.website}>Website</a>{' '}
+          <span class="pdf-sep" aria-hidden="true">·</span>{' '}
+          <a
+            href="https://resume.linkletter.dev/Linkletter_Resume.pdf"
+            class="pdf-btn"
+          >
+            Download PDF
+          </a>
+        </span>
+      </p>
+    </header>
+
+    <div class="row">
+      <h2 class="label mono">Summary</h2>
+      <p class="summary">{site.summary}</p>
+    </div>
+
+    <div class="row">
+      <h2 class="label mono">Experience</h2>
+      <div class="content">
+        {
+          resume.work.map((job) => (
+            <section class="employer">
+              <h3>{job.employer}</h3>
+              {job.roles.map((role) => (
+                <article class="role">
+                  <header class="role-head">
+                    <h4>{role.title}</h4>
+                    <p class="mono dates">
+                      {role.start} – {role.end}
+                    </p>
+                  </header>
+                  {role.subtitle && <p class="subtitle">{role.subtitle}</p>}
+                  <ul class="highlights">
+                    {role.highlights.map((h) => (
+                      <li>
+                        {typeof h === 'string' ? (
+                          h
+                        ) : (
+                          <>
+                            <strong>{h.label}</strong> {h.text}
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </section>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="row">
+      <h2 class="label mono">Skills</h2>
+      <dl class="content skills">
+        {
+          resume.skills.map((skill) => (
+            <div class="skill">
+              <dt>{skill.label}</dt>
+              <dd>{skill.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="row">
+      <h2 class="label mono">Education</h2>
+      <div class="content">
+        {
+          resume.education.map((edu) => (
+            <section class="education">
+              <h3>{edu.school}</h3>
+              <p class="mono dates">
+                {edu.location} · Graduated {edu.graduated}
+                {edu.gpa && <> · GPA {edu.gpa}</>}
+              </p>
+              <ul class="highlights">
+                {edu.degrees.map((degree) => (
+                  <li>{degree}</li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .resume {
+    max-width: 58rem;
+    padding: 3rem 0 2rem;
+  }
+  @media (max-width: 700px) {
+    .resume {
+      padding-top: 2rem;
+    }
+  }
+  .resume-header h1 {
+    font-size: var(--text-xl);
+    line-height: 1.05;
+    margin: 0 0 0.75rem;
+  }
+  .meta {
+    margin: 0 0 1.25rem;
+    text-transform: none;
+  }
+  .meta a {
+    text-decoration: underline;
+  }
+  .contact-links {
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    .sep {
+      display: none;
+    }
+    .contact-links {
+      display: block;
+    }
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 0.75rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .label {
+    margin: 0.35rem 0 0;
+  }
+  .content > :first-child {
+    margin-top: 0;
+  }
+  .summary {
+    margin: 0;
+  }
+  .employer + .employer {
+    margin-top: 2.5rem;
+  }
+  .employer h3,
+  .education h3 {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+  }
+  .role + .role {
+    margin-top: 1.75rem;
+  }
+  .role-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+  .role-head h4 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .dates {
+    margin: 0;
+    text-transform: none;
+  }
+  .role-head .dates {
+    white-space: nowrap;
+  }
+  .subtitle {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+  }
+  .highlights {
+    margin: 0.75rem 0 0;
+    padding-left: 1.25rem;
+    line-height: 1.6;
+  }
+  .highlights li + li {
+    margin-top: 0.4rem;
+  }
+  .skills {
+    margin: 0;
+  }
+  .skills dt {
+    font-weight: 700;
+  }
+  .skills dd {
+    margin: 0.25rem 0 1rem;
+  }
+  @media (max-width: 700px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .label {
+      margin-top: 0;
+    }
+  }
+
+  @media print {
+    :global(body) {
+      background: #fff;
+      color: #000;
+      font-size: 11pt;
+      line-height: 1.4;
+    }
+    :global(.container) {
+      width: auto;
+      max-width: none;
+    }
+    :global(.site-header),
+    :global(.site-footer),
+    .pdf-btn,
+    .pdf-sep {
+      display: none;
+    }
+    .mono {
+      color: #000;
+    }
+    .meta a {
+      text-decoration: none;
+    }
+    .resume {
+      max-width: none;
+      padding: 0;
+    }
+    .resume-header h1 {
+      font-size: 22pt;
+    }
+    .row {
+      display: block;
+      padding: 1rem 0;
+    }
+    .label {
+      margin-bottom: 0.5rem;
+    }
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+    .highlights,
+    .role,
+    .skill,
+    .education {
+      break-inside: avoid;
+    }
+    h3,
+    h4 {
+      break-after: avoid;
+    }
+  }
+</style>
