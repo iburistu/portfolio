@@ -9,13 +9,13 @@ concurrency:
   group: pr-staging-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      AWS_DEFAULT_REGION: 'us-east-1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +26,13 @@ jobs:
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GH_API_TOKEN }}
+      - if: >-
+          github.base_ref == 'master' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::814308432282:role/gha-linkletter-staging
+          aws-region: us-east-1
       # Only PRs into master stage, and never forks: fork PRs get no secrets,
       # so the sync would fail on credentials. Their build still runs above.
       - name: Sync hashed assets to staging
