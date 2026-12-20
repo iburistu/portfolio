@@ -71,3 +71,8 @@ src/
   assets/                     fonts/ (Atkinson Hyperlegible Next, Source Code Pro),
                               img/profile.webp
 ```
+
+## AI Disclosure
+
+This project was developed with the assistance of AI coding agents. All code,
+content, and design decisions were reviewed by me.
